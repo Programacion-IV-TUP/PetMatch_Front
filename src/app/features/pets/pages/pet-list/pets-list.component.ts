@@ -55,7 +55,7 @@ export class PetsListComponent implements OnInit {
     // Filter reactive form matching GET /pets query params
     filterForm = this.fb.group({
         state_id: [null as number | null],
-        city_id: [null as number | null],
+        city_id: [{ value: null as number | null, disabled: true }],
         species: [null as string | null],
         breed_id: [null as number | null],
         size: [null as string | null],
@@ -152,10 +152,14 @@ export class PetsListComponent implements OnInit {
     // Listen for state_id and species changes to handle dependent fields
     private setupCascadeListeners(): void {
         this.filterForm.get('state_id')?.valueChanges.subscribe((stateId) => {
-            this.filterForm.patchValue({ city_id: null }, { emitEvent: false });
+            const cityControl = this.filterForm.get('city_id');
+            cityControl?.patchValue(null, { emitEvent: false });
+
             if (stateId) {
+                cityControl?.enable({ emitEvent: false });
                 this.catalogService.loadCities(stateId).subscribe();
             } else {
+                cityControl?.disable({ emitEvent: false });
                 this.catalogService.cities.set([]);
             }
         });
@@ -191,7 +195,9 @@ export class PetsListComponent implements OnInit {
 
     clearFilters(): void {
         this.filterForm.reset();
+        this.filterForm.get('city_id')?.disable({ emitEvent: false });
         this.catalogService.cities.set([]);
         this.fetchPets();
+        this.mobileFiltersOpen.set(false);
     }
 }

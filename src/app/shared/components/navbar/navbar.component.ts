@@ -24,24 +24,27 @@ export class NavbarComponent {
     private transloco = inject(TranslocoService);
 
     currentLang = signal<string>(this.transloco.getActiveLang() || 'es');
-    private activeLang = toSignal(this.transloco.langChanges$, { initialValue: this.currentLang() });
+    private navTranslations = toSignal(
+        this.transloco.selectTranslateObject('NAV'),
+        { initialValue: {} as Record<string, string> }
+    );
 
     userMenuItems = computed<MenuItem[]>(() => {
-        this.activeLang();
+        const t = this.navTranslations();
         return [
             {
-                label: this.transloco.translate('NAV.PROFILE'),
+                label: t['PROFILE'],
                 icon: 'pi pi-user',
                 routerLink: '/profile'
             },
             {
-                label: this.transloco.translate('NAV.APPLICATIONS'),
+                label: t['APPLICATIONS'],
                 icon: 'pi pi-file-check',
                 routerLink: '/applications'
             },
             { separator: true },
             {
-                label: this.transloco.translate('NAV.LOGOUT'),
+                label: t['LOGOUT'],
                 icon: 'pi pi-sign-out',
                 command: () => this.authService.logout()
             }

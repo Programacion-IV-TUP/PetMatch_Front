@@ -1,22 +1,35 @@
 export interface Pet {
     id: number;
     name: string;
-    species: string;
+    species?: string;
     breed_id?: number;
     breed_name?: string;
-    gender: string;
-    size: string;
+    breed?: {
+        id: number;
+        name: string;
+        species: string;
+    };
     age?: number;
+    age_months?: number;
     age_unit?: string;
+    weight?: number;
+    gender?: string;
+    size?: string;
+    status: 'available' | 'in_process' | 'adopted' | string;
     description?: string;
-    status?: string;
-    image_url?: string;
+    image_url?: string | null;
     images?: string[];
     shelter_id?: number;
     shelter_name?: string;
+    shelter?: {
+        id: number;
+        name: string;
+        city?: string;
+        email?: string;
+    };
     city_name?: string;
     state_name?: string;
-    is_favorite?: boolean;
+    medical_records?: PetMedicalRecord[];
 }
 
 export interface PetFilters {
@@ -27,4 +40,11 @@ export interface PetFilters {
     state_id?: number | null;
     city_id?: number | null;
     shelter_id?: number | null;
+}
+
+export interface PetMedicalRecord {
+    id?: number;
+    title: string;
+    applied_at: string;
+    notes?: string;
 }

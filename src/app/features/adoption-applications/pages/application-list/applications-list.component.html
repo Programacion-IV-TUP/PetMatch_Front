@@ -1,0 +1,94 @@
+<section class="max-w-4xl mx-auto space-y-6">
+
+    <!-- Header -->
+    <div class="pt-2">
+        <h1 class="font-heading text-2xl sm:text-3xl font-extrabold text-stone-900 tracking-tight">
+            {{ 'APPLICATIONS.MY_TITLE' | transloco }}
+        </h1>
+        <p class="text-sm text-stone-600 mt-1">
+            {{ 'APPLICATIONS.MY_SUBTITLE' | transloco }}
+        </p>
+    </div>
+
+    @if (isLoading()) {
+    <div class="space-y-3">
+        @for (item of [1, 2, 3]; track item) {
+        <div class="bg-white p-4 rounded-2xl border border-stone-200 flex items-center gap-4">
+            <p-skeleton width="4.5rem" height="4.5rem" borderRadius="12px"></p-skeleton>
+            <div class="space-y-2 flex-1">
+                <p-skeleton width="35%" height="1.1rem"></p-skeleton>
+                <p-skeleton width="55%" height="0.85rem"></p-skeleton>
+            </div>
+        </div>
+        }
+    </div>
+    } @else if (applications().length === 0) {
+    <div class="bg-white rounded-3xl border border-stone-200 p-10 text-center max-w-md mx-auto space-y-4">
+        <div class="w-14 h-14 rounded-full bg-orange-50 text-orange-500 flex items-center justify-center mx-auto">
+            <i class="pi pi-file-check text-2xl"></i>
+        </div>
+        <div class="space-y-1.5">
+            <h2 class="font-heading text-lg font-bold text-stone-900">
+                {{ 'APPLICATIONS.EMPTY_TITLE' | transloco }}
+            </h2>
+            <p class="text-sm text-stone-600">
+                {{ 'APPLICATIONS.EMPTY_SUBTITLE' | transloco }}
+            </p>
+        </div>
+        <a routerLink="/pets"
+            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-orange-500 hover:bg-orange-600 shadow-sm transition-colors">
+            <i class="pi pi-search"></i>
+            <span>{{ 'FAVORITES.EXPLORE_CTA' | transloco }}</span>
+        </a>
+    </div>
+    } @else {
+    <div class="space-y-3">
+        @for (app of applications(); track app.id) {
+        <article
+            class="bg-white p-4 rounded-2xl border border-stone-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+                @if (app.pet; as pet) {
+                <img [src]="pet.image_url | petImage:pet.name" [alt]="pet.name"
+                    class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl object-cover bg-stone-100 shrink-0" />
+                <div class="space-y-1">
+                    <a [routerLink]="['/pets', pet.id]"
+                        class="font-heading text-base sm:text-lg font-bold text-stone-900 hover:text-orange-600 transition-colors">
+                        {{ pet.name }}
+                    </a>
+                    @if (pet.shelter_name) {
+                    <p class="text-xs text-stone-500">{{ pet.shelter_name }}</p>
+                    }
+                    <p class="text-[11px] text-stone-400">
+                        {{ 'APPLICATIONS.SENT_ON' | transloco }} {{ app.created_at | date:'dd/MM/yyyy' }}
+                    </p>
+                </div>
+                } @else {
+                <div class="space-y-1">
+                    <p class="font-heading text-base font-bold text-stone-900">
+                        {{ 'APPLICATIONS.APPLICATION_NUM' | transloco:{ id: app.id } }}
+                    </p>
+                    <p class="text-[11px] text-stone-400">
+                        {{ app.created_at | date:'dd/MM/yyyy' }}
+                    </p>
+                </div>
+                }
+            </div>
+
+            <div
+                class="flex items-center justify-between sm:justify-end gap-3 border-t sm:border-t-0 pt-3 sm:pt-0 border-stone-100">
+                <span class="px-3 py-1 rounded-full text-xs font-semibold border"
+                    [class]="getStatusClasses(app.status)">
+                    {{ ('APPLICATIONS.STATUS_' + app.status.toUpperCase()) | transloco }}
+                </span>
+
+                @if (app.pet) {
+                <a [routerLink]="['/pets', app.pet.id]" class="text-xs font-semibold text-orange-600 hover:underline">
+                    {{ 'PETS.LEARN_MORE' | transloco }}
+                </a>
+                }
+            </div>
+        </article>
+        }
+    </div>
+    }
+</section>

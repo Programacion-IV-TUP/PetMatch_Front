@@ -1,0 +1,166 @@
+<section class="space-y-6 sm:space-y-8">
+
+    <!-- Back Navigation -->
+    <div>
+        <a routerLink="/shelters"
+            class="inline-flex items-center gap-2 text-sm font-medium text-stone-600 hover:text-orange-600 transition-colors">
+            <i class="pi pi-arrow-left text-xs"></i>
+            <span>{{ 'SHELTERS.BACK_TO_LIST' | transloco }}</span>
+        </a>
+    </div>
+
+    <!-- Shelter Info Header -->
+    @if (isLoadingShelter()) {
+    <div class="bg-white rounded-3xl border border-stone-200 p-6 space-y-3">
+        <p-skeleton width="45%" height="1.75rem"></p-skeleton>
+        <p-skeleton width="30%" height="1rem"></p-skeleton>
+        <p-skeleton height="3.5rem" borderRadius="12px"></p-skeleton>
+    </div>
+    } @else if (hasError() || !shelter()) {
+    <div class="bg-white rounded-3xl border border-stone-200 p-10 text-center max-w-md mx-auto space-y-3">
+        <div class="w-12 h-12 rounded-full bg-red-50 text-red-500 flex items-center justify-center mx-auto">
+            <i class="pi pi-exclamation-triangle text-xl"></i>
+        </div>
+        <h2 class="font-heading text-lg font-bold text-stone-900">{{ 'SHELTERS.NOT_FOUND_TITLE' | transloco }}</h2>
+        <p class="text-sm text-stone-600">{{ 'SHELTERS.NOT_FOUND_DESC' | transloco }}</p>
+        <a routerLink="/shelters"
+            class="inline-block mt-2 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-orange-500 hover:bg-orange-600 transition-colors">
+            {{ 'SHELTERS.BACK_TO_LIST' | transloco }}
+        </a>
+    </div>
+    } @else if (shelter(); as s) {
+    <div class="bg-white rounded-3xl border border-stone-200 p-5 sm:p-7 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+                <div
+                    class="w-14 h-14 rounded-2xl bg-orange-50 text-orange-500 flex items-center justify-center shrink-0">
+                    <i class="pi pi-home text-2xl"></i>
+                </div>
+                <div>
+                    <h1 class="font-heading text-2xl sm:text-3xl font-extrabold text-stone-900">
+                        {{ s.name }}
+                    </h1>
+                    @if (getLocationLabel(s)) {
+                    <p class="text-sm text-stone-600 flex items-center gap-1.5 mt-0.5">
+                        <i class="pi pi-map-marker text-orange-500 text-xs"></i>
+                        <span>{{ getLocationLabel(s) }}</span>
+                    </p>
+                    }
+                </div>
+            </div>
+
+            <!-- Contact Pills -->
+            <div class="flex flex-wrap gap-2 text-xs">
+                @if (s.phone) {
+                <a [href]="'tel:' + s.phone"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-stone-100 text-stone-700 hover:bg-orange-50 hover:text-orange-600 transition-colors">
+                    <i class="pi pi-phone text-[11px]"></i>
+                    <span>{{ s.phone }}</span>
+                </a>
+                }
+                @if (s.email) {
+                <a [href]="'mailto:' + s.email"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-stone-100 text-stone-700 hover:bg-orange-50 hover:text-orange-600 transition-colors">
+                    <i class="pi pi-envelope text-[11px]"></i>
+                    <span>{{ s.email }}</span>
+                </a>
+                }
+            </div>
+        </div>
+
+        @if (s.description) {
+        <p class="text-sm text-stone-700 leading-relaxed pt-2 border-t border-stone-100">
+            {{ s.description }}
+        </p>
+        }
+    </div>
+
+    <!-- Shelter's Pets Section -->
+    <div class="space-y-4">
+        <h2 class="font-heading text-xl font-bold text-stone-900">
+            {{ 'SHELTERS.PETS_HEADING' | transloco:{ name: s.name } }}
+        </h2>
+
+        @if (isLoadingPets()) {
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+            @for (item of [1, 2, 3, 4]; track item) {
+            <div class="bg-white rounded-2xl border border-stone-200 overflow-hidden p-3 space-y-3">
+                <p-skeleton height="12rem" borderRadius="12px"></p-skeleton>
+                <p-skeleton width="60%" height="1.25rem"></p-skeleton>
+                <p-skeleton height="2.25rem" borderRadius="10px"></p-skeleton>
+            </div>
+            }
+        </div>
+        } @else if (pets().length === 0) {
+        <div class="bg-white rounded-2xl border border-stone-200 p-8 text-center">
+            <p class="text-sm text-stone-600">{{ 'SHELTERS.NO_PETS_YET' | transloco }}</p>
+        </div>
+        } @else {
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+            @for (pet of pets(); track pet.id) {
+            <article
+                class="group bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col">
+                <div class="relative aspect-[4/3] bg-stone-100 overflow-hidden">
+                    <img [src]="pet.image_url | petImage:pet.name" [alt]="pet.name"
+                        class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+
+                    @if (pet.status === 'in_process') {
+                    <span
+                        class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500/95 text-white shadow-sm">
+                        {{ 'PETS.STATUS_IN_PROCESS' | transloco }}
+                    </span>
+                    } @else {
+                    <span
+                        class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-xs font-semibold bg-teal-600/95 text-white shadow-sm">
+                        {{ 'PETS.STATUS_AVAILABLE' | transloco }}
+                    </span>
+                    }
+
+                    <button type="button" (click)="onToggleFavorite(pet.id)"
+                        [attr.aria-label]="'PETS.ADD_FAVORITE' | transloco"
+                        class="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/90 hover:bg-white text-stone-600 hover:text-orange-500 flex items-center justify-center shadow-sm transition-colors cursor-pointer">
+                        <i
+                            [class]="favoriteService.isFavorite(pet.id) ? 'pi pi-heart-fill text-orange-500' : 'pi pi-heart'"></i>
+                    </button>
+                </div>
+
+                <div class="p-4 flex-1 flex flex-col justify-between space-y-4">
+                    <div class="space-y-1.5">
+                        <h3 class="font-heading text-lg font-bold text-stone-900 leading-snug">
+                            {{ pet.name }}
+                        </h3>
+                        <p class="text-xs text-stone-600">
+                            {{ pet.breed_name || translateEnum('SPECIES', pet.species) }}
+                            @if (pet.age) {
+                            <span> • {{ pet.age }} {{ pet.age_unit || ('PETS.YEARS' | transloco) }}</span>
+                            }
+                        </p>
+
+                        <div class="flex flex-wrap gap-1.5 pt-2">
+                            @if (pet.gender) {
+                            <span
+                                class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-stone-100 text-stone-700">
+                                {{ translateEnum('GENDER', pet.gender) }}
+                            </span>
+                            }
+                            @if (pet.size) {
+                            <span
+                                class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-stone-100 text-stone-700">
+                                {{ translateEnum('SIZE', pet.size) }}
+                            </span>
+                            }
+                        </div>
+                    </div>
+
+                    <a [routerLink]="['/pets', pet.id]"
+                        class="block w-full text-center py-2 px-4 rounded-xl text-xs font-semibold text-orange-600 border border-orange-200 hover:bg-orange-500 hover:text-white hover:border-orange-500 transition-colors">
+                        {{ 'PETS.LEARN_MORE' | transloco }}
+                    </a>
+                </div>
+            </article>
+            }
+        </div>
+        }
+    </div>
+    }
+</section>
